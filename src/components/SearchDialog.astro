@@ -5,16 +5,16 @@ import { Search, X } from '@lucide/astro';
 <dialog class="search-dialog" data-search-dialog>
   <div class="search-dialog-inner">
     <div class="search-dialog-header">
-      <h2>Search</h2>
-      <button class="icon-button" type="button" aria-label="Close search" data-search-close><X size={20} /></button>
+      <h2>搜尋</h2>
+      <button class="icon-button" type="button" aria-label="關閉搜尋" data-search-close><X size={20} /></button>
     </div>
     <label class="search-field">
       <Search size={18} aria-hidden="true" />
-      <span class="sr-only">Search the site</span>
-      <input type="search" placeholder="Search writing, projects, notes, and music" data-search-input />
+      <span class="sr-only">搜尋網站</span>
+      <input type="search" placeholder="搜尋文章、專案、筆記、音樂" data-search-input />
     </label>
     <div class="search-results" data-search-results aria-live="polite">
-      <p class="muted">Start typing to search the public site.</p>
+      <p class="muted">輸入關鍵字開始搜尋。</p>
     </div>
   </div>
 </dialog>
@@ -24,14 +24,11 @@ import { Search, X } from '@lucide/astro';
   const input = document.querySelector('[data-search-input]');
   const results = document.querySelector('[data-search-results]');
   const entries = [
-    ['About', '/about/', 'Personal introduction, current focus, and contact.'],
-    ['十月記事！', '/writing/2025-october/', 'Life, music, coursework, and ordinary days.'],
-    ['九月記事！', '/writing/2025-september/', 'Monthly life notes from September 2025.'],
-    ['Hello World', '/writing/hello-world/', 'The beginning of this website.'],
-    ['Academic Portfolio Website', '/projects/academic-portfolio-website/', 'A personal website rebuild and migration.'],
-    ['Coursework', '/notes/coursework/', 'Applied mathematics and supporting coursework.'],
-    ['Music', '/music/', 'Clarinet story, performances, and practice journal.'],
-    ['Gallery', '/gallery/', 'Public photo albums and visual stories.'],
+    ['關於', '/about/', '自我介紹、近況與聯絡方式。'],
+    ['Hello World', '/writing/hello-world/', '網站的起點。'],
+    ['個人網站', '/projects/academic-portfolio-website/', '個人網站的重建與搬遷。'],
+    ['修課紀錄', '/notes/coursework_fall2026/', '應用數學與相關課程。'],
+    ['音樂', '/music/', '單簧管故事、演出與練習日誌。'],
   ];
 
   document.querySelectorAll('[data-search-open]').forEach((button) => button.addEventListener('click', () => {
@@ -48,12 +45,12 @@ import { Search, X } from '@lucide/astro';
     if (!(input instanceof HTMLInputElement) || !(results instanceof HTMLElement)) return;
     const query = input.value.trim().toLocaleLowerCase();
     if (!query) {
-      results.innerHTML = '<p class="muted">Start typing to search the public site.</p>';
+      results.innerHTML = '<p class="muted">輸入關鍵字開始搜尋。</p>';
       return;
     }
     const matches = entries.filter(([title, , description]) => `${title} ${description}`.toLocaleLowerCase().includes(query));
     results.innerHTML = matches.length
       ? matches.map(([title, href, description]) => `<a class="search-result" href="${href}"><strong>${title}</strong><span>${description}</span></a>`).join('')
-      : '<p class="muted">No public results found.</p>';
+      : '<p class="muted">找不到結果。</p>';
   });
 </script>

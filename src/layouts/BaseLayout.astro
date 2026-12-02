@@ -13,7 +13,7 @@ interface Props {
 
 const {
   title = 'Jennysloth',
-  description = 'I want to see how far I can go.',
+  description = '看看自己能走多遠。',
   image = '/images/about-profile.webp',
   noindex = false,
 } = Astro.props;
@@ -22,7 +22,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="zh-Hant" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
@@ -45,7 +45,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <a class="skip-link" href="#main-content">跳到主要內容</a>
     <Header currentPath={Astro.url.pathname} />
     <main id="main-content"><slot /></main>
     <Footer />

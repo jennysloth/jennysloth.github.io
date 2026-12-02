@@ -1,26 +1,24 @@
 ---
-title: Music
-description: "Chen-Ling Lin's clarinet story, performances, repertoire, and practice journal."
-eyebrow: Clarinet
-heading: Music
-lede: "A record of the music I make with other people, and the instrument I hope never to put down."
+title: 音樂
+description: "林貞伶的單簧管故事與演出。"
+eyebrow: 單簧管
+heading: 音樂
+lede: "記錄我和夥伴一起做的音樂，以及我希望永遠不放下的樂器。"
 performances:
-  - date: 27 Mar 2027
-    name: 屹川管樂團
-    detail: Concert
-  - date: Summer 2027
-    name: NCHU Wind Band
-    detail: Upcoming activities
-sections:
-  - Repertoire
-  - Practice Journal
-  - Recordings & Photos
+  - date: 2027 年夏季
+    name: 中興大學管樂團
+    detail: 暑期活動
+# 尚無內容，暫不顯示；要上線時把 hiddenSections 改回 sections
+hiddenSections:
+  - 曲目
+  - 練習日誌
+  - 錄音與照片
 ---
 
-## My Clarinet Story
+## 我的單簧管故事
 
-我從小學三年級開始吹單簧管，而這段關係的起點純屬意外。當時的我完全不了解單簧管，只是在眾多樂器之中選到了它。直到小學五年級準備報考音樂班，我才真正認真投入，也曾經想過，或許自己可以一直走在音樂這條路上。
+我小學三年級開始吹單簧管，起點純屬意外：當時完全不了解它，只是在眾多樂器中選到了。直到五年級準備考音樂班，我才認真投入，也曾想過一直走音樂這條路。
 
-後來因為現實考量，我沒有繼續把音樂當成唯一的升學方向，但也沒有真正離開它。當單簧管不再只和考試及升學目標綁在一起，我反而重新找回了單純的喜歡，也從練習、進步和完成曲目的過程中，再次感受到成就感。它漸漸成為生活裡紓解壓力的方式，也成為我願意一次次回去做的事情。
+後來因為現實考量，音樂不再是唯一的升學方向，但我沒有離開它。單簧管不再和考試綁在一起後，我反而找回單純的喜歡，也在練習、進步、完成曲目中重新得到成就感。它成了我紓壓的方式，也是我願意一再回去做的事。
 
-比起獨自練習，我更喜歡待在樂團裡。和其他人一起把不同聲部拼成完整的音樂，讓練習不再那麼枯燥；在排練與演出的過程中，我也認識了很好的朋友。未來，我希望自己能持續參與樂團，也希望無論生活如何改變，都不要真正放下單簧管。
+比起獨自練習，我更喜歡樂團。和大家把不同聲部拼成完整的音樂，練習不再枯燥；排練與演出中，我也認識了很好的朋友。未來我希望繼續參與樂團，無論生活怎麼變，都不放下單簧管。
