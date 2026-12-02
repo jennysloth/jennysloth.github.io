@@ -8,11 +8,11 @@ export default defineConfig({
   redirects: {
     '/posts/': '/writing/',
     '/posts/2025/HelloWorld/': '/writing/hello-world/',
-    '/posts/2025/September/': '/writing/2025-september/',
-    '/posts/2025/October/': '/writing/2025-october/',
+    '/posts/2025/September/': '/writing/',
+    '/posts/2025/October/': '/writing/',
     '/cv/': '/resume/',
-    '/courses/': '/notes/coursework/',
-    '/teachings/coursework/': '/notes/coursework/',
+    '/courses/': '/notes/coursework_fall2026/',
+    '/teachings/coursework/': '/notes/coursework_fall2026/',
     '/projects/portfolio-website/': '/projects/academic-portfolio-website/',
   },
   markdown: {

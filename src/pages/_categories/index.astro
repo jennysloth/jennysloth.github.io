@@ -1,0 +1,5 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { categories, labelOf, categorySlug } from '../../data/site';
+---
+<BaseLayout title="分類" description="依主題瀏覽 Jennysloth。"><header class="page-hero shell"><p class="eyebrow">瀏覽</p><h1>分類</h1><p class="lede">依主題瀏覽文章、筆記、專案、音樂與攝影。</p></header><section class="section section-soft"><div class="shell content-index">{categories.map((category) => <section class="index-section"><h2><a href={`/categories/${categorySlug(category)}/`}>{labelOf(category)}</a></h2><p class="muted">發布的內容會出現在這裡。</p></section>)}</div></section></BaseLayout>

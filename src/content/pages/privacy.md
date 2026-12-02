@@ -1,27 +1,15 @@
 ---
-title: Privacy
-description: Privacy practices for Jennysloth.
-eyebrow: Site Information
-heading: Privacy
-lede: "A short explanation of how this website handles analytics, photographs, and protected material."
+title: 隱私權
+description: Jennysloth 的隱私權說明。
+eyebrow: 網站資訊
+heading: 隱私權
+lede: "本站如何處理你的資料。"
 ---
 
-## Public site
+## 不追蹤訪客
 
-This website uses privacy-friendly, cookie-free basic analytics. It does not use advertising or cross-site tracking cookies, and protected areas are excluded from public analytics.
+本站沒有流量分析、廣告或追蹤 Cookie，也不收集訪客的個人資料。深淺色主題的選擇只存在你自己的瀏覽器裡。
 
-## Photographs
+## 聯絡
 
-GPS coordinates and unnecessary EXIF metadata are removed before photographs are published. Public albums show only approximate locations.
-
-## Protected content
-
-Private albums and application materials require authentication. Necessary sessions expire automatically. Protected images and documents are not included in public search, RSS feeds, or sitemaps.
-
-## Administrator access
-
-The administrator email address is used only to deliver one-time sign-in verification codes.
-
-## Contact
-
-To request a correction or removal of personal information or a photograph, email [linchenling233@gmail.com](mailto:linchenling233@gmail.com).
+如需更正或移除網站上的個人資料、照片，請寄信至 [linchenling233@gmail.com](mailto:linchenling233@gmail.com)。
