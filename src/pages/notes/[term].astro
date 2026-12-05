@@ -11,6 +11,6 @@ const { term } = Astro.props;
 const data = term.data;
 ---
 <BaseLayout title={data.title} description={data.description}>
-  <header class="page-hero shell"><p class="eyebrow">{data.eyebrow}</p><h1>{data.heading}</h1><p class="lede">{data.lede}</p><p><a class="text-link small" href="/notes/">← 所有學期</a></p></header>
+  <header class="page-hero shell"><p class="eyebrow">{data.eyebrow}</p><h1>{data.heading}</h1><p><a class="text-link small" href="/notes/">← 所有學期</a></p></header>
   <section class="section section-soft"><div class="shell content-index">{data.groups.map((group: { name: string; courses: string[] }) => <section class="index-section"><h2>{group.name}</h2><div class="rule-list">{group.courses.map((course: string) => <div class="rule-row"><h3>{course}</h3></div>)}</div></section>)}</div></section>
 </BaseLayout>

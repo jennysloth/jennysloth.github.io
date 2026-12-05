@@ -3,7 +3,6 @@ title: 履歷
 description: 林貞伶的競賽、研究、專案與其他經歷。
 eyebrow: 個人經歷
 heading: 履歷
-lede: "競賽、研究與專案，以及校園裡的其他經歷。"
 contactLabel: 聯絡我
 groups:
   - name: 競賽經歷

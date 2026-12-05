@@ -3,7 +3,6 @@ title: 隱私權
 description: Jennysloth 的隱私權說明。
 eyebrow: 網站資訊
 heading: 隱私權
-lede: "本站如何處理你的資料。"
 ---
 
 ## 不追蹤訪客

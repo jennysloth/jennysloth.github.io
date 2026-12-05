@@ -3,7 +3,6 @@ title: 2026 秋季
 description: "林貞伶大三上（2026 秋季）的修課紀錄。"
 eyebrow: 修課紀錄 · 大三上 · 修課中
 heading: 2026 秋季
-lede: "數學基礎、計算機系統、深度學習與創業。"
 groups:
   - name: 數學與統計
     courses:
