@@ -6,6 +6,6 @@ const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort((
 const formatDate = (date: Date) => new Intl.DateTimeFormat('zh-TW', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
 ---
 <BaseLayout title="文章" description="林貞伶的生活、旅行、閱讀、音樂與攝影紀錄。">
-  <header class="page-hero shell"><p class="eyebrow">日誌</p><h1>文章</h1><p class="lede">值得留下的生活紀錄與觀察。</p></header>
+  <header class="page-hero shell"><p class="eyebrow">日誌</p><h1>文章</h1></header>
   <section class="section"><div class="shell page-grid"><div><div class="section-header"><h2>最新文章</h2></div><div class="rule-list">{posts.map((post) => <article class="rule-row update-row"><span class="small muted">{formatDate(post.data.published)}</span><div><h3><a href={`/writing/${post.id}/`}>{post.data.title}</a></h3><span class="small muted">{labelOf(post.data.category)}</span></div></article>)}</div></div><aside><h2>彙整</h2><div class="rule-list" style="margin-top:24px"><div class="rule-row">2025 <span class="small muted">· {posts.length} 篇</span></div></div></aside></div></section>
 </BaseLayout>

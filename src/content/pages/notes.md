@@ -3,7 +3,6 @@ title: 筆記
 description: "林貞伶各學期的修課紀錄。"
 eyebrow: 知識庫
 heading: 筆記
-lede: "各學期修過的課程，依領域分類。"
 coursework:
   - year: 大一
     semester: 2024 秋季

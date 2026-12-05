@@ -3,7 +3,6 @@ title: 音樂
 description: "林貞伶的單簧管故事與演出。"
 eyebrow: 單簧管
 heading: 音樂
-lede: "記錄我和夥伴一起做的音樂，以及我希望永遠不放下的樂器。"
 performances:
   - date: 2027 年夏季
     name: 中興大學管樂團

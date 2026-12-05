@@ -3,7 +3,6 @@ title: 2025 春季
 description: "林貞伶大一下（2025 春季）的修課紀錄。"
 eyebrow: 修課紀錄 · 大一下
 heading: 2025 春季
-lede: "微積分、統計與資料結構，也開始用 Python 做數學。"
 groups:
   - name: 數學與統計
     courses:

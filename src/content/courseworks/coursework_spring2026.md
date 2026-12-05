@@ -3,7 +3,6 @@ title: 2026 春季
 description: "林貞伶大二下（2026 春季）的修課紀錄。"
 eyebrow: 修課紀錄 · 大二下
 heading: 2026 春季
-lede: "機率與數值方法，加上資料庫、網站系統與資料探勘。"
 groups:
   - name: 數學與統計
     courses:

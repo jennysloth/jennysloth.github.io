@@ -3,7 +3,6 @@ title: 2024 秋季
 description: "林貞伶大一上（2024 秋季）的修課紀錄。"
 eyebrow: 修課紀錄 · 大一上
 heading: 2024 秋季
-lede: "大學第一學期：微積分、程式設計、物理，以及多門音樂與藝術通識。"
 groups:
   - name: 數學與統計
     courses:

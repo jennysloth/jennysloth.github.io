@@ -3,7 +3,6 @@ title: 2025 秋季
 description: "林貞伶大二上（2025 秋季）的修課紀錄。"
 eyebrow: 修課紀錄 · 大二上
 heading: 2025 秋季
-lede: "微分方程與數學規劃，第一次接觸資料科學、經濟學與資管課程。"
 groups:
   - name: 數學與統計
     courses:

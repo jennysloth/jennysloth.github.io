@@ -8,7 +8,7 @@ const { Content } = await render(page);
 const data = page.data;
 ---
 <BaseLayout title={data.title} description={data.description}>
-  <header class="page-hero shell"><p class="eyebrow">{data.eyebrow}</p><h1>{data.heading}</h1><p class="lede">{data.lede}</p></header>
+  <header class="page-hero shell"><p class="eyebrow">{data.eyebrow}</p><h1>{data.heading}</h1></header>
   <section class="section music-band"><div class="shell page-grid"><article class="prose" lang="zh-Hant"><Content /></article><aside><p class="eyebrow">近期演出</p><div class="performance-list">{data.performances.map((performance: { date: string; name: string; detail: string }) => <div class="performance"><span class="small muted">{performance.date}</span><div>{performance.name}<br /><span class="muted">{performance.detail}</span></div></div>)}</div></aside></div></section>
   <section class="section"><div class="shell content-index">{(data.sections ?? []).map((section: string) => <section class="index-section"><h2>{section}</h2><ComingSoon compact /></section>)}</div></section>
 </BaseLayout>
