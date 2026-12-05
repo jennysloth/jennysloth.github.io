@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { labelOf } from '../../data/site';
+import EnergyChart from '../../components/EnergyChart.astro';
 export async function getStaticPaths() {
   const projects = await getCollection('projects', ({ data }) => data.status === 'published');
   return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
@@ -11,5 +12,5 @@ const { Content, headings } = await render(project);
 ---
 <BaseLayout title={project.data.title} description={project.data.description}>
   <header class="page-hero shell"><p class="eyebrow">{labelOf(project.data.category)}專案</p><h1>{project.data.title}</h1><p class="lede">{project.data.summary}</p><div class="category-links small" style="margin-top:24px">{project.data.tools.map((tool: string) => <span>{tool}</span>)}</div></header>
-  <section class="section section-soft"><div class="shell page-grid"><article class="prose"><Content /></article><aside><p class="eyebrow">本頁目錄</p><nav class="rule-list">{headings.filter((heading) => heading.depth === 2).map((heading) => <a class="rule-row" style="display:block;text-decoration:none" href={`#${heading.slug}`}>{heading.text}</a>)}</nav></aside></div></section>
+  <section class="section section-soft"><div class="shell page-grid"><article class="prose"><Content />{project.data.chart === 'energy' && <EnergyChart />}</article><aside>{(project.data.repo || project.data.site) && <><p class="eyebrow">連結</p><p style="margin-bottom:42px">{project.data.site && <a class="text-link" href={project.data.site} target="_blank" rel="noopener noreferrer">網站</a>}{project.data.site && project.data.repo && ' · '}{project.data.repo && <a class="text-link" href={project.data.repo} target="_blank" rel="noopener noreferrer">GitHub</a>}</p></>}<p class="eyebrow">本頁目錄</p><nav class="rule-list">{headings.filter((heading) => heading.depth === 2).map((heading) => <a class="rule-row" style="display:block;text-decoration:none" href={`#${heading.slug}`}>{heading.text}</a>)}</nav></aside></div></section>
 </BaseLayout>

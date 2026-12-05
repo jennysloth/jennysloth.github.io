@@ -1,5 +1,18 @@
 ---
 import { Search, X } from '@lucide/astro';
+import { getCollection } from 'astro:content';
+
+// 搜尋索引在建置時自動產生，新增文章或專案不用再手動改這裡
+const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
+const projects = (await getCollection('projects', ({ data }) => data.status === 'published')).sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
+const searchEntries = [
+  ['關於', '/about/', '自我介紹、近況與聯絡方式。'],
+  ['履歷', '/resume/', '學歷、競賽、研究與專案、實務經歷和技能。'],
+  ...posts.map((post) => [post.data.title, `/writing/${post.id}/`, post.data.description]),
+  ...projects.map((project) => [project.data.title, `/projects/${project.id}/`, project.data.description]),
+  ['修課紀錄', '/notes/', '各學期的修課紀錄。'],
+  ['音樂', '/music/', '單簧管故事與演出。'],
+];
 ---
 
 <dialog class="search-dialog" data-search-dialog>
@@ -18,18 +31,14 @@ import { Search, X } from '@lucide/astro';
     </div>
   </div>
 </dialog>
+<script type="application/json" data-search-index set:html={JSON.stringify(searchEntries)} />
 
 <script>
   const dialog = document.querySelector('[data-search-dialog]');
   const input = document.querySelector('[data-search-input]');
   const results = document.querySelector('[data-search-results]');
-  const entries = [
-    ['關於', '/about/', '自我介紹、近況與聯絡方式。'],
-    ['Hello World', '/writing/hello-world/', '網站的起點。'],
-    ['個人網站', '/projects/academic-portfolio-website/', '個人網站的重建與搬遷。'],
-    ['修課紀錄', '/notes/coursework_fall2026/', '應用數學與相關課程。'],
-    ['音樂', '/music/', '單簧管故事、演出與練習日誌。'],
-  ];
+  const entries: [string, string, string][] = JSON.parse(document.querySelector('[data-search-index]')?.textContent ?? '[]');
+  const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
   document.querySelectorAll('[data-search-open]').forEach((button) => button.addEventListener('click', () => {
     if (dialog instanceof HTMLDialogElement) dialog.showModal();
@@ -50,7 +59,7 @@ import { Search, X } from '@lucide/astro';
     }
     const matches = entries.filter(([title, , description]) => `${title} ${description}`.toLocaleLowerCase().includes(query));
     results.innerHTML = matches.length
-      ? matches.map(([title, href, description]) => `<a class="search-result" href="${href}"><strong>${title}</strong><span>${description}</span></a>`).join('')
+      ? matches.map(([title, href, description]) => `<a class="search-result" href="${escapeHtml(href)}"><strong>${escapeHtml(title)}</strong><span>${escapeHtml(description)}</span></a>`).join('')
       : '<p class="muted">找不到結果。</p>';
   });
 </script>

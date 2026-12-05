@@ -1,13 +1,14 @@
 ---
 title: "個人網站"
-description: "記錄生活的個人網站。"
-summary: "分享文章、專案、筆記、音樂、攝影與日常的個人網站，版面清爽、內容好維護。"
+description: "就是你現在在看的這個網站。"
+summary: "就是你現在在看的這個網站。自己寫的，放文章、專案、修課紀錄和音樂。"
 category: "Technical"
 published: 2026-09-20
 status: "published"
-tools: ["Astro", "TypeScript", "Cloudflare"]
+tools: ["Astro", "TypeScript", "GitHub Pages"]
+repo: "https://github.com/jennysloth/jennysloth.github.io"
 ---
 
 ## 概述
 
-記錄生活的一種方法。
+用 Astro 和 TypeScript 寫的。想到什麼就加什麼，還在慢慢改。

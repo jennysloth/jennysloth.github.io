@@ -1,0 +1,283 @@
+---
+// 能源專題的互動圖表：切換指標、選一個比較國家，滑過去看每年的數值。
+// 台灣、全球固定顯示；比較國家同一時間只放一個，三條線的配色都通過色盲檢查。
+import energy from '../data/energy.json';
+
+const metrics = [
+  { key: 'renewables_share_energy', label: '再生能源占比', unit: '%', title: '再生能源占一次能源的比例' },
+  { key: 'fossil_share_energy', label: '化石燃料占比', unit: '%', title: '化石燃料占一次能源的比例' },
+  { key: 'carbon_intensity_elec', label: '發電碳強度', unit: 'gCO2/kWh', title: '每度電排放的二氧化碳' },
+];
+const compare = [
+  { key: 'Germany', label: '德國' },
+  { key: 'Japan', label: '日本' },
+  { key: 'China', label: '中國' },
+  { key: 'United States', label: '美國' },
+  { key: 'India', label: '印度' },
+];
+---
+
+<figure class="energy-chart" data-energy-chart>
+  <div class="ec-controls">
+    <div class="ec-group" role="group" aria-label="指標">
+      {metrics.map((metric, index) => <button type="button" class="ec-chip" data-metric={metric.key} aria-pressed={index === 0 ? 'true' : 'false'}>{metric.label}</button>)}
+    </div>
+    <div class="ec-group" role="group" aria-label="比較國家">
+      <span class="ec-group-label">跟誰比</span>
+      {compare.map((country, index) => <button type="button" class="ec-chip" data-compare={country.key} aria-pressed={index === 0 ? 'true' : 'false'}>{country.label}</button>)}
+    </div>
+  </div>
+
+  <p class="ec-title" data-ec-title></p>
+  <div class="ec-legend" data-ec-legend></div>
+
+  <div class="ec-plot">
+    <svg class="ec-svg" viewBox="0 0 720 360" role="img" data-ec-svg aria-label="台灣、全球與比較國家的能源指標折線圖，2000 到 2022 年"></svg>
+    <div class="ec-tooltip" data-ec-tooltip hidden></div>
+  </div>
+
+  <figcaption class="ec-caption">
+    資料：{energy.source}，2000–2022。滑過圖表（或點一下後用左右鍵）可以看每一年的數值。
+  </figcaption>
+
+  <details class="ec-table">
+    <summary>看數據表</summary>
+    <div class="ec-table-scroll" data-ec-table></div>
+  </details>
+
+  <noscript><img src="/images/energy-taiwan-vs-world-renewables.png" alt="台灣與全球再生能源占比，2000–2022" /></noscript>
+</figure>
+
+<script type="application/json" data-ec-data set:html={JSON.stringify({ ...energy, metricsInfo: metrics, compare })} />
+
+<script>
+  type Metric = { key: string; label: string; unit: string; title: string };
+  type Payload = {
+    years: number[];
+    metrics: Record<string, Record<string, number[]>>;
+    metricsInfo: Metric[];
+    compare: { key: string; label: string }[];
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-energy-chart]');
+  const raw = document.querySelector('[data-ec-data]')?.textContent;
+  if (root && raw) {
+    // 文章裡有預留位置的話，把圖表搬過去（放在「結果」那一段）
+    const slot = document.querySelector('[data-chart-slot="energy"]');
+    if (slot) slot.replaceWith(root);
+
+    const data: Payload = JSON.parse(raw);
+    const svg = root.querySelector<SVGSVGElement>('[data-ec-svg]')!;
+    const tooltip = root.querySelector<HTMLElement>('[data-ec-tooltip]')!;
+    const titleEl = root.querySelector<HTMLElement>('[data-ec-title]')!;
+    const legendEl = root.querySelector<HTMLElement>('[data-ec-legend]')!;
+    const tableEl = root.querySelector<HTMLElement>('[data-ec-table]')!;
+    const names: Record<string, string> = { Taiwan: '台灣', World: '全球' };
+    data.compare.forEach((country) => { names[country.key] = country.label; });
+
+    // 依實際寬度畫圖，手機上字才不會跟著縮到看不見
+    let W = 720, H = 360, plotW = 0, plotH = 0;
+    const M = { top: 16, right: 104, bottom: 34, left: 44 };
+    const NS = 'http://www.w3.org/2000/svg';
+    let metric = data.metricsInfo[0];
+    let compareKey = data.compare[0].key;
+    let hoverIndex: number | null = null;
+
+    // 顏色跟著角色走：台灣、全球、比較國家
+    const roles = () => [
+      { key: 'Taiwan', cls: 's1' },
+      { key: 'World', cls: 's2' },
+      { key: compareKey, cls: 's3' },
+    ];
+    const fmt = (v: number) => (metric.unit === '%' ? `${v.toFixed(1)}%` : `${Math.round(v)}`);
+    // 刻度用 1、2、2.5、5 的倍數，軸上才會是整齊的數字
+    const niceStep = (raw: number) => {
+      const power = Math.pow(10, Math.floor(Math.log10(raw)));
+      return ([1, 2, 2.5, 5, 10].find((m) => m * power >= raw) ?? 10) * power;
+    };
+    const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+      const node = document.createElementNS(NS, tag);
+      Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, String(v)));
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
+
+    function render() {
+      W = Math.max(300, Math.min(720, Math.round(svg.parentElement?.clientWidth ?? 720)));
+      H = W < 500 ? 280 : 360;
+      plotW = W - M.left - M.right;
+      plotH = H - M.top - M.bottom;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const series = roles().map((r) => ({ ...r, values: data.metrics[metric.key][r.key] }));
+      const dataMax = Math.max(...series.flatMap((s) => s.values)) * 1.05;
+      const step = niceStep(dataMax / 4);
+      const ticks = Math.ceil(dataMax / step);
+      const max = step * ticks;
+      const x = (i: number) => M.left + (i / (data.years.length - 1)) * plotW;
+      const y = (v: number) => M.top + plotH - (v / max) * plotH;
+
+      titleEl.textContent = `${metric.title}（${metric.unit}）`;
+      legendEl.innerHTML = series.map((s) => `<span class="ec-key"><i class="ec-swatch ${s.cls}"></i>${names[s.key]}</span>`).join('');
+
+      svg.replaceChildren();
+      // 格線和座標軸
+      for (let t = 0; t <= ticks; t++) {
+        const v = step * t;
+        svg.append(el('line', { x1: M.left, x2: M.left + plotW, y1: y(v), y2: y(v), class: t === 0 ? 'ec-axis' : 'ec-grid' }));
+        svg.append(el('text', { x: M.left - 8, y: y(v) + 4, class: 'ec-tick', 'text-anchor': 'end' }, String(Number(v.toFixed(1)))));
+      }
+      data.years.forEach((year, i) => {
+        const narrowSkip = W < 500 && year === 2020;
+        if ((year % 5 === 0 || year === 2022) && !narrowSkip) svg.append(el('text', { x: x(i), y: H - 10, class: 'ec-tick', 'text-anchor': 'middle' }, String(year)));
+      });
+
+      // 折線
+      series.forEach((s) => {
+        const d = s.values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+        svg.append(el('path', { d, class: `ec-line ${s.cls}` }));
+      });
+
+      // 線尾直接標名稱和數值，避免標籤疊在一起
+      const last = data.years.length - 1;
+      const labels = series.map((s) => ({ s, y: y(s.values[last]) })).sort((a, b) => a.y - b.y);
+      for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 18) labels[i].y = labels[i - 1].y + 18;
+      labels.forEach(({ s, y: ly }) => {
+        svg.append(el('circle', { cx: x(last), cy: y(s.values[last]), r: 4, class: `ec-dot ${s.cls}` }));
+        svg.append(el('text', { x: x(last) + 10, y: ly + 4, class: 'ec-label' }, `${names[s.key]} ${fmt(s.values[last])}`));
+      });
+
+      // 滑過去的十字線和標記
+      const hover = el('g', { class: 'ec-hover', visibility: 'hidden' });
+      hover.append(el('line', { y1: M.top, y2: M.top + plotH, class: 'ec-cross' }));
+      series.forEach((s) => hover.append(el('circle', { r: 5, class: `ec-dot ${s.cls}`, 'data-role': s.key })));
+      svg.append(hover);
+
+      const hit = el('rect', { x: M.left, y: M.top, width: plotW, height: plotH, class: 'ec-hit', tabindex: 0, 'aria-label': '用左右鍵看各年份數值' });
+      svg.append(hit);
+
+      const show = (i: number) => {
+        hoverIndex = i;
+        hover.setAttribute('visibility', 'visible');
+        const cx = x(i);
+        hover.querySelector('line')!.setAttribute('x1', String(cx));
+        hover.querySelector('line')!.setAttribute('x2', String(cx));
+        hover.querySelectorAll('circle').forEach((c, k) => {
+          c.setAttribute('cx', String(cx));
+          c.setAttribute('cy', String(y(series[k].values[i])));
+        });
+        const rows = [...series].sort((a, b) => b.values[i] - a.values[i])
+          .map((s) => `<div class="ec-row"><i class="ec-swatch ${s.cls}"></i><span>${names[s.key]}</span><strong>${fmt(s.values[i])}</strong></div>`).join('');
+        tooltip.innerHTML = `<div class="ec-tip-year">${data.years[i]}</div>${rows}`;
+        tooltip.hidden = false;
+        const box = svg.getBoundingClientRect();
+        const scale = box.width / W;
+        const left = cx * scale;
+        tooltip.style.left = `${left > box.width / 2 ? left - tooltip.offsetWidth - 14 : left + 14}px`;
+        tooltip.style.top = `${M.top * scale + 4}px`;
+      };
+      const hide = () => { hoverIndex = null; hover.setAttribute('visibility', 'hidden'); tooltip.hidden = true; };
+      const indexAt = (clientX: number) => {
+        const box = svg.getBoundingClientRect();
+        const px = ((clientX - box.left) / box.width) * W;
+        return Math.max(0, Math.min(last, Math.round(((px - M.left) / plotW) * last)));
+      };
+      hit.addEventListener('pointermove', (e) => show(indexAt((e as PointerEvent).clientX)));
+      hit.addEventListener('pointerdown', (e) => show(indexAt((e as PointerEvent).clientX)));
+      hit.addEventListener('pointerleave', hide);
+      hit.addEventListener('blur', hide);
+      hit.addEventListener('focus', () => show(hoverIndex ?? last));
+      hit.addEventListener('keydown', (e) => {
+        const key = (e as KeyboardEvent).key;
+        if (key !== 'ArrowLeft' && key !== 'ArrowRight') return;
+        e.preventDefault();
+        show(Math.max(0, Math.min(last, (hoverIndex ?? last) + (key === 'ArrowRight' ? 1 : -1))));
+      });
+
+      // 數據表：七個國家都列出來，每五年一筆
+      const tableYears = data.years.map((year, i) => ({ year, i })).filter(({ year }) => year % 5 === 0 || year === 2022);
+      const countries = Object.keys(data.metrics[metric.key]);
+      tableEl.innerHTML = `<table><thead><tr><th>國家</th>${tableYears.map(({ year }) => `<th>${year}</th>`).join('')}</tr></thead><tbody>${countries
+        .map((c) => `<tr><th>${names[c]}</th>${tableYears.map(({ i }) => `<td>${fmt(data.metrics[metric.key][c][i])}</td>`).join('')}</tr>`)
+        .join('')}</tbody></table>`;
+    }
+
+    root.querySelectorAll<HTMLButtonElement>('[data-metric]').forEach((button) => button.addEventListener('click', () => {
+      metric = data.metricsInfo.find((m) => m.key === button.dataset.metric) ?? metric;
+      root.querySelectorAll('[data-metric]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      render();
+    }));
+    root.querySelectorAll<HTMLButtonElement>('[data-compare]').forEach((button) => button.addEventListener('click', () => {
+      compareKey = button.dataset.compare ?? compareKey;
+      root.querySelectorAll('[data-compare]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      render();
+    }));
+    render();
+    let lastWidth = svg.parentElement?.clientWidth ?? 0;
+    new ResizeObserver(() => {
+      const width = svg.parentElement?.clientWidth ?? 0;
+      if (Math.abs(width - lastWidth) > 4) { lastWidth = width; render(); }
+    }).observe(svg.parentElement ?? svg);
+  }
+</script>
+
+<style>
+  .energy-chart {
+    --ec-surface: var(--lavender-50);
+    --ec-s1: #257de0;
+    --ec-s2: #f47230;
+    --ec-s3: #00b894;
+    margin: 32px 0;
+  }
+  :global(:root[data-theme='dark']) .energy-chart {
+    --ec-s1: #338ced;
+    --ec-s2: #e76624;
+    --ec-s3: #00a888;
+  }
+  .ec-controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .ec-group { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; }
+  .ec-group-label { color: var(--muted); font-size: 0.85rem; margin-right: 4px; }
+  .ec-chip {
+    background: transparent; border: 1px solid var(--line); border-radius: 999px; color: var(--ink);
+    cursor: pointer; font: inherit; font-size: 0.85rem; padding: 5px 13px;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .ec-chip:hover { border-color: var(--lavender-600); }
+  .ec-chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .ec-chip:focus-visible, .ec-hit:focus-visible { outline: 2px solid var(--lavender-600); outline-offset: 2px; }
+  .ec-title { font-weight: 600; margin: 0 0 6px; }
+  .ec-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; margin-bottom: 8px; }
+  .energy-chart :global(.ec-key) { align-items: center; display: inline-flex; gap: 6px; }
+  .energy-chart :global(.ec-swatch) { border-radius: 2px; display: inline-block; flex: none; height: 10px; width: 10px; }
+  .energy-chart :global(.ec-swatch.s1) { background: var(--ec-s1); }
+  .energy-chart :global(.ec-swatch.s2) { background: var(--ec-s2); }
+  .energy-chart :global(.ec-swatch.s3) { background: var(--ec-s3); }
+  .ec-plot { position: relative; }
+  .ec-svg { display: block; height: auto; overflow: visible; width: 100%; }
+  .ec-svg :global(.ec-grid) { stroke: var(--line); stroke-width: 1; }
+  .ec-svg :global(.ec-axis) { stroke: var(--muted); stroke-width: 1; }
+  .ec-svg :global(.ec-tick) { fill: var(--muted); font-size: 12px; }
+  .ec-svg :global(.ec-label) { fill: var(--ink); font-size: 12px; font-weight: 600; }
+  .ec-svg :global(.ec-line) { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+  .ec-svg :global(.ec-line.s1) { stroke: var(--ec-s1); stroke-width: 2.5; }
+  .ec-svg :global(.ec-line.s2) { stroke: var(--ec-s2); }
+  .ec-svg :global(.ec-line.s3) { stroke: var(--ec-s3); }
+  .ec-svg :global(.ec-dot) { stroke: var(--ec-surface); stroke-width: 2; }
+  .ec-svg :global(.ec-dot.s1) { fill: var(--ec-s1); }
+  .ec-svg :global(.ec-dot.s2) { fill: var(--ec-s2); }
+  .ec-svg :global(.ec-dot.s3) { fill: var(--ec-s3); }
+  .ec-svg :global(.ec-cross) { stroke: var(--muted); stroke-dasharray: 3 3; stroke-width: 1; }
+  .ec-svg :global(.ec-hit) { cursor: crosshair; fill: transparent; }
+  .ec-tooltip {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    font-size: 0.85rem; min-width: 150px; padding: 10px 12px; pointer-events: none; position: absolute; z-index: 2;
+  }
+  .ec-tooltip :global(.ec-tip-year) { font-weight: 700; margin-bottom: 6px; }
+  .ec-tooltip :global(.ec-row) { align-items: center; display: grid; gap: 8px; grid-template-columns: 10px 1fr auto; line-height: 1.7; }
+  .ec-caption { color: var(--muted); font-size: 0.85rem; margin-top: 10px; }
+  .ec-table { font-size: 0.85rem; margin-top: 12px; }
+  .ec-table summary { color: var(--lavender-600); cursor: pointer; }
+  .ec-table-scroll { overflow-x: auto; }
+  .ec-table-scroll :global(table) { border-collapse: collapse; margin-top: 10px; min-width: 100%; }
+  .ec-table-scroll :global(th), .ec-table-scroll :global(td) { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: right; white-space: nowrap; }
+  .ec-table-scroll :global(th:first-child) { text-align: left; }
+</style>

@@ -26,6 +26,9 @@ const projects = defineCollection({
     published: z.coerce.date(),
     status: z.enum(['published', 'draft']).default('draft'),
     tools: z.array(z.string()).default([]),
+    repo: z.url().optional(),
+    site: z.url().optional(),
+    chart: z.enum(['energy']).optional(),
   }),
 });
 

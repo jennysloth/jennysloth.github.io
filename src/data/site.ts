@@ -2,6 +2,7 @@ export const navItems = [
   { label: '關於', href: '/about/' },
   { label: '文章', href: '/writing/' },
   { label: '專案', href: '/projects/' },
+  { label: '履歷', href: '/resume/' },
   { label: '筆記', href: '/notes/' },
   { label: '音樂', href: '/music/' },
 ];

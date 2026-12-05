@@ -1,26 +1,35 @@
 ---
 import { ArrowUpRight } from '@lucide/astro';
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { labelOf } from '../data/site';
+
+// 專案和文章都從內容自動抓最新的，新增時不用再改首頁
+const byNewest = (a: { data: { published: Date } }, b: { data: { published: Date } }) => b.data.published.valueOf() - a.data.published.valueOf();
+const projects = (await getCollection('projects', ({ data }) => data.status === 'published')).sort(byNewest).slice(0, 3);
+const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(byNewest).slice(0, 3);
+const formatDate = (date: Date) => new Intl.DateTimeFormat('zh-TW', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
 ---
 
 <BaseLayout>
   <section class="hero" aria-labelledby="home-title">
-    <img class="hero-image" src="/images/about-profile.webp" alt="林貞伶的戶外照片" />
+    <img class="hero-image" src="/images/about-profile.webp" alt="林貞伶穿著黑色禮服，拿著單簧管比 YA" />
     <div class="shell hero-content">
-      <p class="hero-name">林貞伶 · Chen-Ling Lin</p>
-      <h1 id="home-title">Jennysloth</h1>
-      <p class="hero-copy">在數字、音符與日常裡，找自己的脈絡。</p>
+      <div class="hero-text">
+        <p class="hero-name">林貞伶 · Chen-Ling Lin</p>
+        <h1 id="home-title">Jennysloth</h1>
+      </div>
     </div>
   </section>
 
   <section class="section" aria-labelledby="now-heading">
     <div class="shell">
-      <div class="section-header"><h2 id="now-heading">近況</h2><span class="small muted">2026 年 9 月更新</span></div>
+      <div class="section-header"><h2 id="now-heading">近況</h2><span class="small muted">2026 年 12 月更新</span></div>
       <div class="now-grid">
-        <article class="now-item"><p class="eyebrow">學習</p><h3>讀書與探索</h3><p>準備雅思、顧好課業，探索商業數據分析。</p></article>
-        <article class="now-item"><p class="eyebrow">製作</p><h3>數據分析</h3><p>籌備新的數據分析專案，完成後發布。</p></article>
-        <article class="now-item"><p class="eyebrow">演奏</p><h3>單簧管</h3><p>準備中興大學管樂團的暑期活動。</p></article>
-        <article class="now-item"><p class="eyebrow">生活</p><h3>找平衡</h3><p>在讀書與休息之間找到能長久維持的節奏。</p></article>
+        <article class="now-item"><p class="eyebrow">學習</p><h3>撐過大三</h3><p>線代、分析導論、作業系統、計算機結構、深度學習，先把期末考過了再說。</p></article>
+        <article class="now-item"><p class="eyebrow">製作</p><h3>研究和競賽</h3><p>用 LLM 和財報做金融預測的專題、AI CUP，還有一個創業 MVP。</p></article>
+        <article class="now-item"><p class="eyebrow">接下來</p><h3>找實習</h3><p>在找有趣的實習機會，英文也還在努力中。</p></article>
+        <article class="now-item"><p class="eyebrow">生活</p><h3>找人一起做東西</h3><p>2027 想多參加商業競賽和 Hackathon，有想法的話來找我聊。</p></article>
       </div>
     </div>
   </section>
@@ -29,27 +38,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="shell">
       <div class="section-header"><h2 id="projects-heading">精選專案</h2><a href="/projects/">所有專案</a></div>
       <div class="rule-list">
-        <article class="rule-row project-row"><span class="small muted">技術</span><h3><a href="/projects/academic-portfolio-website/">個人網站</a></h3><a class="arrow" href="/projects/academic-portfolio-website/" aria-label="開啟個人網站專案"><ArrowUpRight size={20} /></a></article>
+        {projects.map((project) => <article class="rule-row project-row"><span class="small muted">{labelOf(project.data.category)}</span><h3><a href={`/projects/${project.id}/`}>{project.data.title}</a></h3><a class="arrow" href={`/projects/${project.id}/`} aria-label={`開啟${project.data.title}`}><ArrowUpRight size={20} /></a></article>)}
       </div>
     </div>
   </section>
 
-  <section class="section music-band" aria-labelledby="music-heading">
-    <div class="shell music-layout">
-      <div><p class="eyebrow">音樂日誌</p><h2 id="music-heading">與單簧管一起生活</h2><p class="lede">從意外選到單簧管，到在樂團裡重新找回喜歡。音樂帶來成就感，也幫我紓壓。</p><a class="text-link" href="/music/">閱讀我的單簧管故事</a></div>
-      <div class="performance-list">
-        <div class="performance"><span class="small muted">2027 年夏季</span><div><strong>中興大學管樂團</strong><br /><span class="muted">暑期活動</span></div></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section section-soft" aria-labelledby="updates-heading">
+  <section class="section section-soft" aria-labelledby="posts-heading">
     <div class="shell updates">
-      <div><p class="eyebrow">最近</p><h2 id="updates-heading">最新更新</h2></div>
+      <div><p class="eyebrow">文章</p><h2 id="posts-heading">最新文章</h2><p style="margin-top:18px"><a class="text-link" href="/writing/">所有文章</a></p></div>
       <div class="rule-list">
-        <div class="rule-row update-row"><span class="small muted">專案</span><h3><a href="/projects/academic-portfolio-website/">個人網站</a></h3></div>
-        <div class="rule-row update-row"><span class="small muted">修課</span><h3><a href="/notes/coursework_fall2026/">大三 · 2026 秋季</a></h3></div>
+        {posts.map((post) => <article class="rule-row update-row"><span class="small muted">{formatDate(post.data.published)}</span><div><h3><a href={`/writing/${post.id}/`}>{post.data.title}</a></h3><p class="muted" style="margin:6px 0 0">{post.data.description}</p></div></article>)}
       </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="contact-heading">
+    <div class="shell contact-band">
+      <div><h2 id="contact-heading">想一起做點什麼？</h2><p class="lede">想找隊友參加競賽、聊實習，或只是想打聲招呼，都歡迎寄信給我。</p></div>
+      <div class="contact-actions"><a class="button-link" href="mailto:linchenling233@gmail.com">寄信給我</a><a class="text-link" href="/resume/">看我的履歷</a></div>
     </div>
   </section>
 </BaseLayout>

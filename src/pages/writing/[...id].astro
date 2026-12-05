@@ -12,9 +12,26 @@ const formatDate = (date: Date) => new Intl.DateTimeFormat('zh-TW', { day: 'nume
 const related = posts.filter((item: typeof post) => item.id !== post.id).slice(0, 2);
 ---
 <BaseLayout title={post.data.title} description={post.data.description}>
-  <article>
+  <div class="read-progress" aria-hidden="true"><span data-read-progress></span></div>
+  <article data-read-article>
     <header class="article-header"><p class="eyebrow">{labelOf(post.data.category)}</p><h1>{post.data.title}</h1><p class="lede" style="margin:20px auto 0">{post.data.description}</p><div class="article-meta small"><span>{formatDate(post.data.published)}</span></div></header>
     <div class="article-body prose"><Content /><div class="tag-row small"><span class="muted">標籤</span>{post.data.tags.map((tag: string) => <span>{labelOf(tag)}</span>)}</div></div>
   </article>
   {related.length > 0 && <section class="section section-lavender"><div class="shell"><div class="section-header"><h2>相關文章</h2></div><div class="related-grid">{related.map((item: typeof post) => <article class="story-compact"><p class="eyebrow">{labelOf(item.data.category)}</p><h3><a href={`/writing/${item.id}/`}>{item.data.title}</a></h3><p class="muted">{item.data.description}</p></article>)}</div></div></section>}
 </BaseLayout>
+<script>
+  // 文章閱讀進度條：讀到哪裡，上面那條就跑到哪裡
+  const bar = document.querySelector<HTMLElement>('[data-read-progress]');
+  const article = document.querySelector<HTMLElement>('[data-read-article]');
+  if (bar && article) {
+    const update = () => {
+      const rect = article.getBoundingClientRect();
+      const total = rect.height - window.innerHeight;
+      const progress = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 1;
+      bar.style.transform = `scaleX(${progress})`;
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
+</script>

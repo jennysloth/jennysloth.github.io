@@ -6,8 +6,31 @@ import { labelOf } from '../../data/site';
 const projects = await getCollection('projects', ({ data }) => data.status === 'published');
 // 沒有已發布專案的分類先不顯示
 const groups = (['Academic', 'Technical', 'Personal'] as const).filter((group) => projects.some((project) => project.data.category === group));
+// 篩選按鈕：用到的工具，依出現次數排
+const toolCounts = new Map<string, number>();
+projects.forEach((project) => project.data.tools.forEach((tool) => toolCounts.set(tool, (toolCounts.get(tool) ?? 0) + 1)));
+const tools = [...toolCounts.entries()].sort((a, b) => b[1] - a[1]).map(([tool]) => tool);
 ---
 <BaseLayout title="專案" description="林貞伶的學術、技術與個人專案。">
   <header class="page-hero shell"><p class="eyebrow">作品</p><h1>專案</h1></header>
-  <section class="section section-soft"><div class="shell content-index">{groups.map((group) => { const items = projects.filter((project) => project.data.category === group); return <section class="index-section"><h2>{labelOf(group)}</h2>{items.length ? <div class="rule-list">{items.map((project) => <article class="rule-row"><p class="eyebrow">{project.data.tools.join(' · ')}</p><h3><a href={`/projects/${project.id}/`}>{project.data.title}</a></h3><p class="muted">{project.data.description}</p></article>)}</div> : <ComingSoon compact />}</section> })}</div></section>
+  <section class="section section-soft"><div class="shell"><div class="filter-bar" role="group" aria-label="依工具篩選專案"><button type="button" class="filter-chip" data-filter="" aria-pressed="true">全部</button>{tools.map((tool) => <button type="button" class="filter-chip" data-filter={tool} aria-pressed="false">{tool}</button>)}</div><p class="filter-empty" data-filter-empty hidden>沒有用到這個工具的專案。</p><div class="content-index">{groups.map((group) => { const items = projects.filter((project) => project.data.category === group); return <section class="index-section" data-filter-group><h2>{labelOf(group)}</h2>{items.length ? <div class="rule-list">{items.map((project) => <article class="rule-row" data-filter-item data-tools={project.data.tools.join('|')}><p class="eyebrow">{project.data.tools.join(' · ')}</p><h3><a href={`/projects/${project.id}/`}>{project.data.title}</a></h3><p class="muted">{project.data.description}</p></article>)}</div> : <ComingSoon compact />}</section> })}</div></div></section>
 </BaseLayout>
+<script>
+  // 點工具篩選專案；某個分類全被篩掉時，整個分類一起藏起來
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const empty = document.querySelector<HTMLElement>('[data-filter-empty]');
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    const tool = chip.dataset.filter ?? '';
+    chips.forEach((other) => other.setAttribute('aria-pressed', String(other === chip)));
+    let shown = 0;
+    document.querySelectorAll<HTMLElement>('[data-filter-item]').forEach((item) => {
+      const match = !tool || (item.dataset.tools ?? '').split('|').includes(tool);
+      item.hidden = !match;
+      if (match) shown++;
+    });
+    document.querySelectorAll<HTMLElement>('[data-filter-group]').forEach((group) => {
+      group.hidden = !group.querySelector('[data-filter-item]:not([hidden])');
+    });
+    if (empty) empty.hidden = shown > 0;
+  }));
+</script>

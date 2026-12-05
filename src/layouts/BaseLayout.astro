@@ -13,7 +13,7 @@ interface Props {
 
 const {
   title = 'Jennysloth',
-  description = '看看自己能走多遠。',
+  description = '林貞伶（Jennysloth），中興大學應用數學系，資訊管理人工智慧第二專長。這裡放我的專案、修課紀錄和生活。',
   image = '/images/about-profile.webp',
   noindex = false,
 } = Astro.props;
@@ -42,6 +42,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <script is:inline>
       const savedTheme = localStorage.getItem('jennysloth-theme');
       document.documentElement.dataset.theme = savedTheme || 'light';
+      document.documentElement.classList.add('js');
     </script>
   </head>
   <body>
@@ -55,7 +56,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
         button.addEventListener('click', () => {
           const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          // 切換深淺色時讓顏色漸變，而不是瞬間跳過去
+          root.classList.add('theme-fade');
           root.dataset.theme = next;
+          window.setTimeout(() => root.classList.remove('theme-fade'), 400);
           localStorage.setItem('jennysloth-theme', next);
         });
       });
@@ -67,6 +71,30 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         menuButton.setAttribute('aria-expanded', String(!open));
         nav?.toggleAttribute('data-open', !open);
       });
+
+      // 捲動到的內容淡入；同一批出現的元素依序錯開一點時間
+      const revealTargets = document.querySelectorAll<HTMLElement>(
+        '.section-header, .now-item, .rule-row, .index-section, .page-hero > *, .article-header > *, .contact-band > *, .story-compact, .performance, .fact, .energy-chart'
+      );
+      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.filter((entry) => entry.isIntersecting).forEach((entry, index) => {
+            const target = entry.target as HTMLElement;
+            target.style.transitionDelay = `${Math.min(index, 6) * 70}ms`;
+            target.classList.add('is-visible');
+            // 淡入完就把延遲拿掉，之後滑鼠滑過去的效果才會馬上出現
+            target.addEventListener('transitionend', () => { target.style.transitionDelay = ''; }, { once: true });
+            observer.unobserve(target);
+          });
+        }, { rootMargin: '0px 0px -8% 0px' });
+        // 一開始就在畫面裡的不藏，只有畫面外的才等捲到再淡入；印出網頁時全部顯示
+        revealTargets.forEach((target) => {
+          if (target.getBoundingClientRect().top < window.innerHeight) return;
+          target.classList.add('reveal');
+          observer.observe(target);
+        });
+        window.addEventListener('beforeprint', () => revealTargets.forEach((target) => target.classList.add('is-visible')));
+      }
     </script>
   </body>
 </html>

@@ -6,10 +6,31 @@ import { socialLinks } from '../data/site';
   <div class="shell footer-inner">
     <div>
       <p>© 2026 林貞伶</p>
-      <p class="small muted">以 Astro 打造 · 看看自己能走多遠。</p>
+      <p class="small muted">用 Astro 自己做的。 <button type="button" class="sloth-egg" data-sloth aria-label="戳一下樹懶">🦥<span class="sloth-bubble" data-sloth-bubble aria-live="polite"></span></button></p>
     </div>
     <nav class="footer-links" aria-label="頁尾導覽">
       {socialLinks.map((item) => <a href={item.href}>{item.label}</a>)}
     </nav>
   </div>
 </footer>
+
+<script>
+  // 戳樹懶會講話
+  const sloth = document.querySelector<HTMLButtonElement>('[data-sloth]');
+  const bubble = document.querySelector<HTMLElement>('[data-sloth-bubble]');
+  const lines = ['你找到我了！', '慢慢來，比較快。', '先睡一下再說。', '再戳也不會變快喔', '今天也有在動，只是很慢。', 'zzz…'];
+  let last = -1;
+  let timer: number | undefined;
+  sloth?.addEventListener('click', () => {
+    if (!bubble) return;
+    let next = Math.floor(Math.random() * lines.length);
+    if (next === last) next = (next + 1) % lines.length;
+    last = next;
+    bubble.textContent = lines[next];
+    sloth.classList.remove('is-talking');
+    void sloth.offsetWidth;
+    sloth.classList.add('is-talking');
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => sloth.classList.remove('is-talking'), 2200);
+  });
+</script>
