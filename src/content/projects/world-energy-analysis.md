@@ -12,7 +12,7 @@ repo: "https://github.com/jennysloth/Global-Energy-Transition-and-Taiwan-Energy-
 
 ## 在做什麼
 
-資料探勘導論的期末專題，兩人一組。資料是 Our World in Data 的 World Energy Consumption，從 1900 到 2022 年，兩萬兩千多筆、129 個欄位、306 個國家和地區。
+資料探勘概論的期末專題，兩人一組。資料是 Our World in Data 的 World Energy Consumption，從 1900 到 2022 年，兩萬兩千多筆、129 個欄位、306 個國家和地區。
 
 我們想知道兩件事：全球的能源轉型現在進行到哪裡，還有台灣跟世界、跟幾個主要國家（德國、中國、日本、美國、印度）比起來差多少。
 

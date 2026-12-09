@@ -39,7 +39,7 @@ groups:
         detail: 官網規劃、品牌視覺、服務資訊架構與網站開發。
       - title: 全球能源轉型與台灣能源結構分析
         tag: 課堂專題
-        subtitle: 資料探勘導論期末專題
+        subtitle: 資料探勘概論期末專題
         detail: 用 Our World in Data 的世界能源資料做 EDA、K-means 分群、PCA 與線性迴歸，比較台灣與主要國家的能源轉型。
         href: /projects/world-energy-analysis/
       - title: 個人作品集網站
@@ -50,7 +50,7 @@ groups:
       - title: 國立中興大學「資訊素養：程式設計與 AI 應用」教學助理
         tag: 2026–至今
         detail: 協助學生理解程式邏輯與 AI 工具應用。
-      - title: 中興大學管樂社
+      - title: 中興大學管樂團
         detail: 曾任總務、公關及重奏音樂會副召，負責財務管理、活動籌劃、宣傳及跨組別協作。
   - name: 專業技能
     items:
